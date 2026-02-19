@@ -27,7 +27,7 @@ class ProcessFiles:
         self.original_filenames = original_filenames
         self.chatbot = chatbot
         # Use the specific tnea.db database in data/sql directory
-        db_path = os.path.join(APPCFG.project_root, "data", "sql", "tnea.db")
+        db_path = os.path.join(APPCFG.project_root, "data", "sql", "data.db")
         db_path = f"sqlite:///{db_path}"
         self.engine = create_engine(db_path)
         print("Number of uploaded files:", len(self.files_dir))
@@ -58,10 +58,10 @@ class ProcessFiles:
             
             # Save to tnea.db with the original CSV filename as table name
             df.to_sql(table_name, self.engine, index=False, if_exists='replace')
-            print(f"Uploaded file '{original_filename}' saved as table '{table_name}' in tnea.db")
+            print(f"Uploaded file '{original_filename}' saved as table '{table_name}' in data.db")
             
         print("==============================")
-        print("All csv/xlsx files are saved into the tnea.db database.")
+        print("All csv/xlsx files are saved into the data.db database.")
         self.chatbot.append(
             (" ", "Uploaded files are ready. Please ask your question"))
         return "", self.chatbot
@@ -73,7 +73,7 @@ class ProcessFiles:
         insp = inspect(self.engine)
         table_names = insp.get_table_names()
         print("==============================")
-        print("Available tables in tnea.db:", table_names)
+        print("Available tables in data.db:", table_names)
         print("==============================")
 
     def run(self):

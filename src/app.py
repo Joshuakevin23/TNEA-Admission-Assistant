@@ -214,13 +214,13 @@ async def upload_files(files: List[FastAPIUploadFile] = File(...)):
 # List tables endpoint
 @app.get("/api/tables", response_model=TablesResponse)
 async def list_tables():
-    """List all tables in the tnea.db database"""
+    """List all tables in the data.db database"""
     if not APPCFG:
         raise HTTPException(status_code=500, detail="Configuration not loaded")
     
     try:
         # Connect to tnea.db
-        tnea_db_path = os.path.join(APPCFG.project_root, "data", "sql", "tnea.db")
+        tnea_db_path = os.path.join(APPCFG.project_root, "data", "sql", "data.db")
         if not os.path.exists(tnea_db_path):
             return TablesResponse(tables=[], total_count=0)
         
@@ -270,7 +270,7 @@ async def delete_table(table_name: str):
     
     try:
         # Connect to tnea.db
-        tnea_db_path = os.path.join(APPCFG.project_root, "data", "sql", "tnea.db")
+        tnea_db_path = os.path.join(APPCFG.project_root, "data", "sql", "data.db")
         if not os.path.exists(tnea_db_path):
             raise HTTPException(status_code=404, detail="Database not found")
         
