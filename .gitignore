@@ -282,9 +282,7 @@ ehthumbs.db
 Thumbs.db
 
 # Project specific
-data/sql/*.db
-data/csv/*.csv
-data/xlsx/*.xlsx
+
 uploaded_files_sqldb.db
 csv_xlsx_sqldb.db
 agent/
