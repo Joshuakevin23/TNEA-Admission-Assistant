@@ -1,134 +1,227 @@
-# Q&A with CSV/XLSX SQL Database
+# CSV Chatbot
 
-A streamlined chatbot that uses **Groq LLM** and **Langchain** to provide natural language Q&A capabilities for CSV and XLSX data stored in SQLite databases.
+An intelligent chatbot that uses **Groq LLM** and **Langchain** to provide natural language Q&A capabilities for CSV and XLSX data with interactive visualizations.
 
-## Features:
-- **Natural language queries** on CSV/XLSX data
-- **Pre-processed data**: Convert CSV/XLSX files to SQL database once
-- **Dynamic uploads**: Upload and query files during chat sessions
-- **Intelligent SQL generation**: Automatically converts questions to SQL queries
-- **Fast responses**: Powered by Groq's high-speed LLM
+## ✨ Features
 
-## Main Technologies:
-- **Groq LLM**: Fast, cost-effective language model
-- **Langchain**: SQL agents and query generation
-- **SQLite**: Lightweight database storage
-- **Gradio**: Modern web interface
-- **Pandas**: Data processing and conversion
+- **🤖 Natural Language Queries** - Ask questions about your data in plain English
+- **📊 Interactive Visualizations** - Automatic chart generation with Plotly
+- **📁 Dynamic File Upload** - Upload CSV/XLSX files during chat sessions
+- **⚡ Fast Responses** - Powered by Groq's high-speed LLM
+- **🎯 Smart SQL Generation** - Automatically converts questions to SQL queries
+- **💻 Modern Web Interface** - Built with React and FastAPI
 
-## Requirements:
+## 🛠️ Tech Stack
+
+### Backend
+- **FastAPI** - Modern Python web framework
+- **Groq LLM** - Fast, cost-effective language model
+- **Langchain** - SQL agents and query generation
+- **SQLite** - Lightweight database storage
+- **Pandas** - Data processing and conversion
+- **Plotly** - Chart generation
+
+### Frontend
+- **React 18** - Modern UI framework
+- **Vite** - Fast development server
+- **Axios** - HTTP client
+- **Plotly.js** - Interactive charts
+- **React Markdown** - Rich text display
+
+## 📋 Requirements
+
 - Python 3.8+
+- Node.js 16+
 - Groq API credentials
 
-## Installation:
+## 🚀 Quick Start
 
-1. **Clone and setup environment**:
+### 1. Clone and Setup
 ```bash
-git clone <repository>
-cd Q&A-and-RAG-with-SQL-and-TabularData
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+git clone https://github.com/yourusername/csv-chatbot.git
+cd csv-chatbot
 ```
 
-2. **Get Groq API Key**:
-   - Visit [console.groq.com](https://console.groq.com)
-   - Sign up and create an API key
+### 2. Backend Setup
+```bash
+# Create virtual environment
+python -m venv venv
+# On Windows: venv\Scripts\activate
+# On Mac/Linux: source venv/bin/activate
 
-3. **Configure environment**:
-   Create a `.env` file in the project root:
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Configure environment variables
+cp .env.example .env
+# Edit .env with your Groq API key
+```
+
+### 3. Frontend Setup
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Install Node.js dependencies
+npm install
+
+# Configure frontend (optional)
+cp .env.local.example .env.local
+```
+
+### 4. Start the Application
+
+**Backend (Terminal 1):**
+```bash
+cd ..  # Back to project root
+python src/app.py
+```
+Backend runs on: **http://localhost:8000**
+
+**Frontend (Terminal 2):**
+```bash
+cd frontend
+npm run dev
+```
+Frontend runs on: **http://localhost:3000**
+
+## 🔧 Configuration
+
+### Get Groq API Key
+1. Visit [console.groq.com](https://console.groq.com)
+2. Sign up and create an API key
+3. Add it to your `.env` file:
    ```bash
    GROQ_API_KEY=your_groq_api_key_here
+   GROQ_MODEL_NAME=llama3-8b-8192
    ```
 
-## Usage:
-
-### Option 1: Pre-process CSV/XLSX Files
-1. **Place your files** in `data/csv_xlsx/` directory
-2. **Run the preparation script**:
-   ```bash
-   python src/prepare_csv_xlsx_sqlitedb.py
-   ```
-3. **Start the application**:
-   ```bash
-   python src/app.py
-   ```
-4. **Ask questions** about your data in natural language
-
-### Option 2: Dynamic File Upload
-1. **Start the application**:
-   ```bash
-   python src/app.py
-   ```
-2. **Switch to "Process files"** mode
-3. **Upload your CSV/XLSX files**
-4. **Switch back to "Chat"** mode
-5. **Ask questions** about your uploaded data
-
-## Example Questions:
-- "What is the average age in the dataset?"
-- "Show me the top 10 records by sales"
-- "How many records have missing values?"
-- "What's the correlation between column A and column B?"
-- "List all unique values in the category column"
-
-## Project Structure:
-```
-├── src/
-│   ├── app.py                    # Main Gradio application
-│   ├── prepare_csv_xlsx_sqlitedb.py  # Data preparation script
-│   └── utils/
-│       ├── chatbot.py            # Core Q&A logic
-│       ├── load_config.py        # Configuration management
-│       ├── upload_file.py        # File upload processing
-│       └── prepare_sqlitedb_from_csv_xlsx.py  # CSV/XLSX to SQL conversion
-├── data/
-│   ├── csv_xlsx/                 # Place CSV/XLSX files here
-│   ├── csv_xlsx_sqldb.db         # Pre-processed database
-│   └── uploaded_files_sqldb.db   # Dynamic uploads database
-├── configs/
-│   └── app_config.yml           # Application configuration
-└── requirements.txt             # Python dependencies
-```
-
-## Configuration:
+### App Configuration
 Edit `configs/app_config.yml` to customize:
-- **Model**: Change Groq model (default: `llama3-8b-8192`)
-- **Temperature**: Control response creativity (default: `0.0`)
-- **Directories**: Modify file paths if needed
+- **Model**: Change Groq model
+- **Temperature**: Control response creativity
+- **Directories**: Modify file paths
 
-## Testing:
-Run the test script to verify your setup:
+## 📖 Usage
+
+### 1. **Upload Files**
+- Click the upload button in the web interface
+- Select CSV or XLSX files
+- Files are automatically converted to database tables
+
+### 2. **Ask Questions**
+- Type questions in natural language
+- Examples:
+  - "What's on the table?"
+  - "Show me top 10 records by sales"
+  - "What's the average rating?"
+  - "How many records are there?"
+
+### 3. **View Visualizations**
+- Charts are automatically generated based on your query
+- Switch between Chart, Data, SQL, and Config tabs
+- Download charts and data
+
+## 🎯 Example Queries
+
 ```bash
-python test_groq_integration.py
+# Basic queries
+"What's on the table?"
+"How many records are there?"
+"Show me the first 10 rows"
+
+# Analysis queries
+"What's the average rating?"
+"What's the highest price?"
+"Count records by category"
+
+# Complex queries
+"Show me top 5 books by rating"
+"Find records with rating above 4.5"
+"What's the correlation between price and rating?"
 ```
 
-## Troubleshooting:
+## 📁 Project Structure
 
-### Common Issues:
-1. **"No database found"**: Run the preparation script or upload files
-2. **API errors**: Verify your Groq API key is correct
-3. **Import errors**: Ensure all dependencies are installed
-4. **File format issues**: Ensure files are valid CSV or XLSX format
+```
+csv-chatbot/
+├── src/
+│   ├── app.py                    # FastAPI server
+│   └── utils/
+│       ├── chatbot.py            # SQL agent with Groq
+│       ├── smart_visualizer.py   # Chart generation
+│       ├── upload_file.py        # File processing
+│       └── load_config.py        # Configuration
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx               # Main React app
+│   │   ├── components/
+│   │   │   ├── ChatWindow.jsx    # Chat interface
+│   │   │   └── VisualizationPanel.jsx  # Charts & data
+│   │   └── api/
+│   │       └── client.js         # API client
+│   └── package.json
+├── data/
+│   └── sql/                      # Database files
+├── configs/
+│   └── app_config.yml           # App configuration
+├── requirements.txt              # Python dependencies
+└── .env                         # Environment variables
+```
 
-### Performance Tips:
-- **Large files**: Consider preprocessing large datasets
-- **Multiple files**: Each file becomes a separate table
-- **Column names**: Use descriptive column names for better queries
+## 🔌 API Endpoints
 
-## Benefits of This Approach:
-- **Fast**: Groq provides 2-3x faster responses than OpenAI
-- **Cost-effective**: Lower API costs
-- **Simple**: No complex embeddings or vector databases
-- **Flexible**: Works with any CSV/XLSX data
-- **Intelligent**: Automatically generates appropriate SQL queries
+- `GET /health` - Health check
+- `GET /api/config` - System configuration
+- `POST /api/chat` - Natural language chat
+- `POST /api/chat/simple` - Simplified chat response
+- `POST /api/upload` - File upload
+- `POST /api/visualize` - Chart generation
+- `GET /api/tables` - List database tables
+- `DELETE /api/tables/{name}` - Delete table
 
-## Key Frameworks:
-- **Langchain**: [Documentation](https://python.langchain.com/)
-- **Gradio**: [Documentation](https://www.gradio.app/)
-- **Groq**: [Console](https://console.groq.com/)
-- **SQLAlchemy**: [Documentation](https://www.sqlalchemy.org/)
+## 🐛 Troubleshooting
+
+### Common Issues
+1. **"No database found"** - Upload files first or check data directory
+2. **API errors** - Verify your Groq API key in `.env`
+3. **Import errors** - Ensure all dependencies are installed
+4. **CORS errors** - Make sure backend is running on port 8000
+
+### Performance Tips
+- **Large files** - Consider preprocessing datasets >100MB
+- **Multiple files** - Each file becomes a separate table
+- **Column names** - Use descriptive names for better queries
+
+## 🌟 Benefits
+
+- **Fast** - Groq provides 2-3x faster responses than OpenAI
+- **Cost-effective** - Lower API costs
+- **Simple** - No complex embeddings or vector databases
+- **Flexible** - Works with any CSV/XLSX data
+- **Interactive** - Rich visualizations and charts
+- **Modern** - Clean React interface with real-time updates
+
+## 📚 Key Frameworks
+
+- [FastAPI](https://fastapi.tiangolo.com/) - Modern Python web framework
+- [React](https://reactjs.org/) - User interface library
+- [Langchain](https://python.langchain.com/) - LLM application framework
+- [Groq](https://console.groq.com/) - Fast inference platform
+- [Plotly](https://plotly.com/) - Interactive visualization library
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 ---
 
-**Ready to query your data with natural language! 🚀**
+**Ready to analyze your data with natural language! 🚀**
