@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+langchain
+langchain_community
+langchain_core
+langchain-groq>=0.0.1
+pandas
+pyprojroot
+python-dotenv
+PyYAML
+SQLAlchemy
+groq>=0.4.0
+plotly
+

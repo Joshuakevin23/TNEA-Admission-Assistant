@@ -1,0 +1,9 @@
+directories:
+  stored_csv_xlsx_directory: data/csv_xlsx
+  stored_csv_xlsx_sqldb_directory: data/csv_xlsx_sqldb.db
+  uploaded_files_sqldb_directory: data/uploaded_files_sqldb.db
+  sql_db_search_directory: data/sql
+
+llm_config:
+    engine: "openai/gpt-oss-120b"
+    temperature: 0.0
