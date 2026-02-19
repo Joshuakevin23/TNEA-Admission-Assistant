@@ -43,7 +43,7 @@ const ChatWindow = ({ messages, onSendMessage, onFileUpload, isLoading, thinking
   return (
     <div className="chat-container">
       <div className="chat-header">
-        <h1>TNEA Chatbot</h1>
+        <h1>CSV Chatbot</h1>
         <p>Ask questions about your data • Upload CSV/XLSX files • Get intelligent visualizations</p>
       </div>
 
@@ -57,50 +57,61 @@ const ChatWindow = ({ messages, onSendMessage, onFileUpload, isLoading, thinking
           }}>
             <p>👋 Welcome! I can help you analyze your data.</p>
             <p style={{ marginTop: '0.5rem' }}>
-              Try asking: "What colleges have the highest cutoff?" or upload your CSV/XLSX files.
+              Try asking: "What's on the table?" or upload your CSV/XLSX files.
             </p>
           </div>
         )}
 
-        {messages.map((message, index) => (
-          <div key={index}>
-            <div className={`message ${message.type}`}>
-              <div className="message-avatar">
-                {message.type === 'user' ? 'U' : '🤖'}
-              </div>
-              <div className="message-content">
-                {message.type === 'bot' ? (
-                  <ReactMarkdown 
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      table: ({children}) => (
-                        <table className="markdown-table">{children}</table>
-                      ),
-                      th: ({children}) => (
-                        <th className="markdown-th">{children}</th>
-                      ),
-                      td: ({children}) => (
-                        <td className="markdown-td">{children}</td>
-                      )
-                    }}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
-                ) : (
-                  message.content
-                )}
+        {messages.map((message, index) => {
+          // Safety check for malformed messages
+          if (!message || !message.type || !message.content) {
+            console.warn('Skipping malformed message:', message);
+            return null;
+          }
+          
+          return (
+            <div key={index}>
+              <div className={`message ${message.type}`}>
+                <div className="message-avatar">
+                  {message.type === 'user' ? 'U' : '🤖'}
+                </div>
+                <div className="message-content">
+                  {message.type === 'bot' ? (
+                    <ReactMarkdown 
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        table: ({children}) => (
+                          <table className="markdown-table">{children}</table>
+                        ),
+                        th: ({children}) => (
+                          <th className="markdown-th">{children}</th>
+                        ),
+                        td: ({children}) => (
+                          <td className="markdown-td">{children}</td>
+                        )
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                  ) : (
+                    message.content
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
         {/* Show thinking display after all messages if thinking is active */}
-        {thinkingState && thinkingState.isVisible && (
-          <ThinkingDisplay
-            trace={thinkingState.trace}
-            isVisible={thinkingState.isVisible}
-            onComplete={onThinkingComplete}
-          />
+        {false && thinkingState && thinkingState.isVisible && (
+          <>
+            {console.log('Rendering ThinkingDisplay:', thinkingState)}
+            <ThinkingDisplay
+              trace={thinkingState.trace}
+              isVisible={thinkingState.isVisible}
+              onComplete={onThinkingComplete}
+            />
+          </>
         )}
 
         <div ref={messagesEndRef} />

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ChatWindow from './components/ChatWindow';
 import VisualizationPanel from './components/VisualizationPanel';
 import FileManager from './components/FileManager';
+import ErrorBoundary from './components/ErrorBoundary';
 import { chatAPI } from './api/client';
 
 function App() {
@@ -23,7 +24,26 @@ function App() {
       }
     };
 
+    // Add global error handlers
+    const handleUnhandledRejection = (event) => {
+      console.error('Unhandled promise rejection:', event.reason);
+      event.preventDefault();
+    };
+
+    const handleError = (event) => {
+      console.error('Global error:', event.error);
+      event.preventDefault();
+    };
+
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    window.addEventListener('error', handleError);
+
     loadConfig();
+
+    return () => {
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+      window.removeEventListener('error', handleError);
+    };
   }, []);
 
   const handleSendMessage = async (message) => {
@@ -36,14 +56,6 @@ function App() {
     const newMessages = [...messages, { type: 'user', content: message }];
     setMessages(newMessages);
 
-    // Initialize thinking state
-    const messageId = Date.now();
-    setThinkingState({ 
-      messageId, 
-      isVisible: true, 
-      trace: null 
-    });
-
     try {
       // Convert messages to history format expected by backend
       const history = newMessages.map(msg => [
@@ -53,27 +65,17 @@ function App() {
 
       const response = await chatAPI.sendMessage(message, history);
       
-      // Update thinking state with trace
-      setThinkingState(prev => ({
-        ...prev,
-        trace: response.trace
-      }));
-      
       // Store trace for visualization
       setLastTrace(response.trace);
       
-      // Add bot response after thinking completes
-      setTimeout(() => {
-        setMessages(prev => [...prev, { 
-          type: 'bot', 
-          content: response.reply,
-          messageId 
-        }]);
-      }, 100); // Small delay to ensure thinking display processes the trace
+      // Add bot response immediately
+      setMessages(prev => [...prev, { 
+        type: 'bot', 
+        content: response.reply
+      }]);
       
     } catch (error) {
       console.error('Chat error:', error);
-      setThinkingState(null);
       setMessages(prev => [...prev, { 
         type: 'bot', 
         content: 'Sorry, I encountered an error processing your message. Please try again.' 
@@ -84,6 +86,7 @@ function App() {
   };
 
   const handleThinkingComplete = () => {
+    console.log('Thinking completed, clearing thinking state');
     setThinkingState(null);
   };
 
@@ -122,20 +125,26 @@ function App() {
 
   return (
     <div className="app">
-      <ChatWindow
-        messages={messages}
-        onSendMessage={handleSendMessage}
-        onFileUpload={handleFileUpload}
-        isLoading={isLoading}
-        thinkingState={thinkingState}
-        onThinkingComplete={handleThinkingComplete}
-      />
-      <VisualizationPanel
-        question={lastQuestion}
-        trace={lastTrace}
-        config={config}
-      />
-      <FileManager onTableDeleted={handleTableDeleted} />
+      <ErrorBoundary>
+        <ChatWindow
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          onFileUpload={handleFileUpload}
+          isLoading={isLoading}
+          thinkingState={thinkingState}
+          onThinkingComplete={handleThinkingComplete}
+        />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <VisualizationPanel
+          question={lastQuestion}
+          trace={lastTrace}
+          config={config}
+        />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <FileManager onTableDeleted={handleTableDeleted} />
+      </ErrorBoundary>
     </div>
   );
 }

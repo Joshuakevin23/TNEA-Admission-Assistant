@@ -5,9 +5,19 @@ const ThinkingDisplay = ({ trace, isVisible, onComplete }) => {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(-1);
   const [showingSimulation, setShowingSimulation] = useState(true);
+  const [hasCompleted, setHasCompleted] = useState(false);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) {
+      // Reset when hidden
+      setSteps([]);
+      setCurrentStep(-1);
+      setShowingSimulation(true);
+      setHasCompleted(false);
+      return;
+    }
+
+    if (hasCompleted) return; // Don't re-run if already completed
 
     // Start with simulation steps
     const simulationSteps = getSimulationSteps();
@@ -18,12 +28,14 @@ const ThinkingDisplay = ({ trace, isVisible, onComplete }) => {
     // Animate through simulation steps
     let simulationInterval;
     if (!trace || !trace.intermediate_steps) {
+      // No trace data - just show simulation and complete
       simulationInterval = setInterval(() => {
         setCurrentStep(prev => {
           const next = prev + 1;
           if (next >= simulationSteps.length) {
             clearInterval(simulationInterval);
-            // Wait for trace or timeout
+            setHasCompleted(true);
+            // Complete after a short delay
             setTimeout(() => {
               if (onComplete) onComplete();
             }, 1000);
@@ -33,7 +45,7 @@ const ThinkingDisplay = ({ trace, isVisible, onComplete }) => {
         });
       }, 800);
     } else {
-      // We have trace data, animate simulation then switch
+      // We have trace data, animate simulation then switch to real trace
       simulationInterval = setInterval(() => {
         setCurrentStep(prev => {
           const next = prev + 1;
@@ -41,25 +53,34 @@ const ThinkingDisplay = ({ trace, isVisible, onComplete }) => {
             clearInterval(simulationInterval);
             // Switch to real trace after simulation
             setTimeout(() => {
-              const traceSteps = formatTraceSteps(trace.intermediate_steps || []);
-              setSteps(traceSteps);
-              setCurrentStep(-1);
-              setShowingSimulation(false);
-              
-              // Animate through trace steps
-              const traceInterval = setInterval(() => {
-                setCurrentStep(prev => {
-                  const next = prev + 1;
-                  if (next >= traceSteps.length) {
-                    clearInterval(traceInterval);
-                    setTimeout(() => {
-                      if (onComplete) onComplete();
-                    }, 2000);
-                    return prev;
-                  }
-                  return next;
-                });
-              }, 500);
+              try {
+                const traceSteps = formatTraceSteps(trace.intermediate_steps || []);
+                setSteps(traceSteps);
+                setCurrentStep(-1);
+                setShowingSimulation(false);
+                
+                // Animate through trace steps
+                const traceInterval = setInterval(() => {
+                  setCurrentStep(prev => {
+                    const next = prev + 1;
+                    if (next >= traceSteps.length) {
+                      clearInterval(traceInterval);
+                      setHasCompleted(true);
+                      // Complete after a short delay
+                      setTimeout(() => {
+                        if (onComplete) onComplete();
+                      }, 1500);
+                      return prev;
+                    }
+                    return next;
+                  });
+                }, 500);
+              } catch (error) {
+                console.error('Error processing trace:', error);
+                setHasCompleted(true);
+                // Complete immediately on error
+                if (onComplete) onComplete();
+              }
             }, 500);
             return prev;
           }
@@ -68,8 +89,10 @@ const ThinkingDisplay = ({ trace, isVisible, onComplete }) => {
       }, 500);
     }
 
-    return () => clearInterval(simulationInterval);
-  }, [trace, isVisible, onComplete]);
+    return () => {
+      if (simulationInterval) clearInterval(simulationInterval);
+    };
+  }, [trace, isVisible, onComplete, hasCompleted]);
 
   const getSimulationSteps = () => {
     return [
@@ -115,27 +138,49 @@ const ThinkingDisplay = ({ trace, isVisible, onComplete }) => {
   const formatTraceSteps = (intermediateSteps) => {
     const steps = [];
     
+    if (!intermediateSteps || !Array.isArray(intermediateSteps)) {
+      return [{
+        icon: '✅',
+        title: 'Query completed',
+        description: 'Successfully processed your request',
+        isSimulation: false
+      }];
+    }
+    
     intermediateSteps.forEach((step, index) => {
-      if (step.tool) {
-        steps.push({
-          icon: '🔧',
-          title: `Using ${step.tool}`,
-          description: step.tool_input ? `Input: ${JSON.stringify(step.tool_input)}` : 'Executing tool...',
-          detail: step.tool_input,
-          result: step.observation,
-          rawTrace: step,
-          isSimulation: false
-        });
-      }
+      if (!step) return; // Skip null/undefined steps
       
-      if (step.action && step.action.tool) {
+      try {
+        if (step.tool) {
+          steps.push({
+            icon: '🔧',
+            title: `Using ${step.tool}`,
+            description: step.tool_input ? `Input: ${JSON.stringify(step.tool_input)}` : 'Executing tool...',
+            detail: step.tool_input,
+            result: step.observation,
+            rawTrace: step,
+            isSimulation: false
+          });
+        }
+        
+        if (step.action && step.action.tool) {
+          steps.push({
+            icon: '⚡',
+            title: `Executing ${step.action.tool}`,
+            description: step.action.tool_input || 'Processing...',
+            detail: step.action.tool_input,
+            result: step.observation,
+            rawTrace: step,
+            isSimulation: false
+          });
+        }
+      } catch (error) {
+        console.error('Error processing trace step:', error, step);
+        // Add a fallback step for this error
         steps.push({
-          icon: '⚡',
-          title: `Executing ${step.action.tool}`,
-          description: step.action.tool_input || 'Processing...',
-          detail: step.action.tool_input,
-          result: step.observation,
-          rawTrace: step,
+          icon: '⚠️',
+          title: 'Error processing step',
+          description: 'Could not process this trace step',
           isSimulation: false
         });
       }
